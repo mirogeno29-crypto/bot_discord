@@ -1,0 +1,34 @@
+import sqlite3
+
+
+conexion = sqlite3.connect("bot.db") 
+
+print(sqlite3.sqlite_version)
+
+cursor = conexion.cursor()
+
+
+cursor.execute("""
+   CREATE TABLE IF NOT EXISTS bot (
+    id INTEGER PRIMARY KEY,
+    Minutos INTEGER,
+    Razon TEXT,
+    Fecha TEXT
+   )
+  """) 
+
+def guardar_imformacion_base_datos(minutos, Razon, Fecha):
+    cursor.execute("""
+        INSERT INTO bot (minutos, Razon, Fecha)
+        VALUES (?, ?, ?)
+    """, (minutos, Razon, Fecha))
+
+    conexion.commit()
+    
+def imprimir_base_datos():
+    cursor.execute("SELECT * FROM bot")
+    
+    bot = cursor.fetchall()
+    
+    print(bot)
+       
