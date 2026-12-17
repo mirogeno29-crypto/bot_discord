@@ -17,7 +17,7 @@ async def on_ready():
     print("Bot conectado correctamente")
 
 @bot.command()
-async def informacion(ctx, *, texto):
+async def Guardar(ctx, *, texto):
     Datos = [] 
     
     for parte in texto.split("---"):
@@ -27,7 +27,15 @@ async def informacion(ctx, *, texto):
     Fecha = Datos[2]
     base_datos.guardar_imformacion_base_datos(Minutos,razon,Fecha)
     base_datos.imprimir_base_datos()
-    
+  
+@bot.command()
+async def mostrar(ctx):
+    base_de_datos = base_datos.retorna_lista_base_datos()
+    mensaje = ""
+    for i in base_de_datos:
+        mensaje += f"\nMinutos: {i[1]} Razon: {i[2]} Fecha: {i[3]}\n"
+    await ctx.send(mensaje)
+
 
    
 bot.run(TOKEN)

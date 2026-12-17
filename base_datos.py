@@ -25,10 +25,11 @@ def guardar_imformacion_base_datos(minutos, Razon, Fecha):
 
     conexion.commit()
     
-def imprimir_base_datos():
+def retorna_lista_base_datos():
+    
     cursor.execute("SELECT * FROM bot")
     
-    bot = cursor.fetchall()
+    resultado = cursor.fetchall()
     
-    print(bot)
+    return resultado
        
