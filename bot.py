@@ -33,9 +33,11 @@ async def mostrar(ctx):
     base_de_datos = base_datos.retorna_lista_base_datos()
     mensaje = ""
     for i in base_de_datos:
-        mensaje += f"\nMinutos: {i[1]} Razon: {i[2]} Fecha: {i[3]}\n"
+        mensaje += f"\nnumero de articulo: {i[0]}\nMinutos: {i[1]} \nRazon: {i[2]} \nFecha: {i[3]}\n"
     await ctx.send(mensaje)
 
-
+@bot.command()
+async def eliminar(ctx):
+    
    
 bot.run(TOKEN)
