@@ -34,6 +34,11 @@ def retorna_lista_base_datos():
     return resultado
        
 def eliminar_registro(articulo):
-    DELETE FROM bot
-    Where id = articulo
+    cursor.execute("""
+        DELETE FROM bot
+        WHERE id = ?
+    """, (articulo,))
+
+    
+    conexion.commit()
     

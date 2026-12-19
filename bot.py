@@ -37,7 +37,8 @@ async def mostrar(ctx):
     await ctx.send(mensaje)
 
 @bot.command()
-async def eliminar(ctx):
+async def eliminar(ctx,*,texto):
+    base_datos.eliminar_registro(int(texto))
     
    
 bot.run(TOKEN)
