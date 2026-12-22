@@ -1,4 +1,4 @@
-# Token: MTU3OTkwNDI1ODkwNjY2MTA3Nw.G5GDQZ.R_xNMAz1GNeoOqCddt-3omvJe9jXRBFqfHwuC4
+
 import discord
 from discord.ext import commands
 import base_datos
@@ -39,6 +39,13 @@ async def mostrar(ctx):
 @bot.command()
 async def eliminar(ctx,*,texto):
     base_datos.eliminar_registro(int(texto))
+ 
+@bot.command()
+async def reiniciar(ctx):
+    base_datos.eliminar_todos_los_registros()
+ 
+@bot.command()
+async def comandos(ctx):
     
-   
+  
 bot.run(TOKEN)

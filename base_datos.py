@@ -41,4 +41,7 @@ def eliminar_registro(articulo):
 
     
     conexion.commit()
-    
+
+def eliminar_todos_los_registros():
+    cursor.execute("DELETE FROM bot")
+    conexion.commit()
