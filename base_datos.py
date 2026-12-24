@@ -45,3 +45,14 @@ def eliminar_registro(articulo):
 def eliminar_todos_los_registros():
     cursor.execute("DELETE FROM bot")
     conexion.commit()
+    
+    
+def Mostrar_ultimos_registros(numero):
+    cursor.execute("SELECT * FROM bot ORDER BY id DESC LIMIT ?", (numero,))
+    resultado = cursor.fetchall()
+    return resultado
+
+def Mostrar_primeros_registros(numero):
+    cursor.execute("SELECT * FROM bot ORDER BY id ASC LIMIT ?", (numero,))
+    resultado = cursor.fetchall()
+    return resultado
