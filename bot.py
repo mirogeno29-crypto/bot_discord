@@ -1,94 +1,128 @@
-
 import discord
 from discord.ext import commands
-import base_datos
-import os
 from dotenv import load_dotenv
+from base_datos import BaseDatos
+import os
 
 load_dotenv()
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 
-intents = discord.Intents.default()
-intents.message_content = True
-bot = commands.Bot(command_prefix="¡", intents=intents)
-@bot.event
-async def on_ready():
-    print("Bot conectado correctamente")
 
-@bot.command()
-async def Guardar(ctx, *, texto):
-    Datos = [] 
-    
-    for parte in texto.split("---"):
-        Datos.append(parte.strip())
-    Minutos = Datos[0]
-    razon = Datos[1]
-    Fecha = Datos[2]
-    base_datos.guardar_imformacion_base_datos(Minutos,razon,Fecha)
-    
-  
-@bot.command()
-async def Mostrar(ctx):
-    base_de_datos = base_datos.retorna_lista_base_datos()
-    mensaje = ""
-    for i in base_de_datos:
-        mensaje += f"\nnumero de articulo: {i[0]}\nMinutos: {i[1]} \nRazon: {i[2]} \nFecha: {i[3]}\n"
-    await ctx.send(mensaje)
+class BotDiscord:
 
-@bot.command()
-async def Eliminar(ctx,*,texto):
-    base_datos.eliminar_registro(int(texto))
- 
-@bot.command()
-async def Reiniciar(ctx):
-    base_datos.eliminar_todos_los_registros()
+    def __init__(self):
 
-@bot.command()
-async def Primeros(ctx,*,Texto):
-   base_de_datos =  base_datos.Mostrar_primeros_registros(Texto)
-   mensaje = ""
-   for i in base_de_datos:
-           mensaje += f"\nnumero de articulo: {i[0]}\nMinutos: {i[1]} \nRazon: {i[2]} \nFecha: {i[3]}\n"
-   await ctx.send(mensaje)
-   
-@bot.command()
-async def Ultimos(ctx,*,Texto):
-   base_de_datos =  base_datos.Mostrar_ultimos_registros(Texto)
-   mensaje = ""
-   for i in base_de_datos:
-           mensaje += f"\nnumero de articulo: {i[0]}\nMinutos: {i[1]} \nRazon: {i[2]} \nFecha: {i[3]}\n"
-   await ctx.send(mensaje)
+        intents = discord.Intents.default()
+        intents.message_content = True
 
-@bot.command()
-async def Comandos(ctx):
-    mensaje = """
-    ¡Guardar
-    Guarda un registro de avance siguiendo la siguiente siguiente estructura:
-    
-    Minutos
-    ---
-    Razon
-    ---
-    Fecha
-    
-    ¡Mostrar
-    Muestra la lista de los registror hechos
-    
-    ¡Primeros
-     muestra los primero registros usando como limite el numero que introduzcas
-    
-    ¡Ultimos 
-     muestra los ultimos registros utilizando como limite el numero que introduzcas
-    
-    ¡Eliminar
-    Elimina la base de datos escribiendo el numero del registro
-    
-    ¡Reiniciar
-    Elimina todos los registros
-    """
-    
-    await ctx.send(mensaje)
+        self.bot = commands.Bot(
+            command_prefix="¡",
+            intents=intents
+        )
 
-  
-bot.run(TOKEN)
+        self.base_datos = BaseDatos()
+
+        self.registrar_comandos()
+
+    def registrar_comandos(self):
+
+        @self.bot.event
+        async def on_ready():
+            print("Bot conectado correctamente")
+
+        @self.bot.command()
+        async def Guardar(ctx, *, texto):
+            Datos = []
+
+            for parte in texto.split("---"):
+                Datos.append(parte.strip())
+
+            Minutos = Datos[0]
+            razon = Datos[1]
+            Fecha = Datos[2]
+
+            self.base_datos.guardar_informacion(
+                Minutos, razon, Fecha
+            )
+
+            await ctx.send("Registro guardado correctamente")
+
+        @self.bot.command()
+        async def Mostrar(ctx):
+            base_de_datos = self.base_datos.retorna_lista()
+
+            mensaje = ""
+
+            for i in base_de_datos:
+                mensaje += f"\nNumero de articulo: {i[0]}\nMinutos: {i[1]}\nRazon: {i[2]}\nFecha: {i[3]}\n"
+
+            await ctx.send(mensaje if mensaje else "No hay registros.")
+
+        @self.bot.command()
+        async def Eliminar(ctx, *, texto):
+            self.base_datos.eliminar_registro(int(texto))
+            await ctx.send("Registro eliminado.")
+
+        @self.bot.command()
+        async def Reiniciar(ctx):
+            self.base_datos.eliminar_todos()
+            await ctx.send("Base de datos reiniciada.")
+
+        @self.bot.command()
+        async def Primeros(ctx, *, Texto):
+            base_de_datos = self.base_datos.mostrar_primeros(int(Texto))
+
+            mensaje = ""
+
+            for i in base_de_datos:
+                mensaje += f"\nNumero de articulo: {i[0]}\nMinutos: {i[1]}\nRazon: {i[2]}\nFecha: {i[3]}\n"
+
+            await ctx.send(mensaje if mensaje else "No hay registros.")
+
+        @self.bot.command()
+        async def Ultimos(ctx, *, Texto):
+            base_de_datos = self.base_datos.mostrar_ultimos(int(Texto))
+
+            mensaje = ""
+
+            for i in base_de_datos:
+                mensaje += f"\nNumero de articulo: {i[0]}\nMinutos: {i[1]}\nRazon: {i[2]}\nFecha: {i[3]}\n"
+
+            await ctx.send(mensaje if mensaje else "No hay registros.")
+
+        @self.bot.command()
+        async def Comandos(ctx):
+            mensaje = """
+¡Guardar
+Guarda un registro siguiendo esta estructura:
+
+Minutos
+---
+Razon
+---
+Fecha
+
+¡Mostrar
+Muestra todos los registros.
+
+¡Primeros
+Muestra los primeros registros según el límite indicado.
+
+¡Ultimos
+Muestra los últimos registros según el límite indicado.
+
+¡Eliminar
+Elimina un registro indicando su número.
+
+¡Reiniciar
+Elimina todos los registros.
+"""
+            await ctx.send(mensaje)
+
+    def iniciar(self):
+        self.bot.run(TOKEN)
+
+
+bot = BotDiscord()
+bot.iniciar()

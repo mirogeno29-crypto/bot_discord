@@ -1,58 +1,57 @@
 import sqlite3
 
+class BaseDatos:
 
-conexion = sqlite3.connect("bot.db") 
+    def __init__(self):
+        self.conexion = sqlite3.connect("bot.db")
+        self.cursor = self.conexion.cursor()
 
-print(sqlite3.sqlite_version)
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS bot (
+                id INTEGER PRIMARY KEY,
+                Minutos INTEGER,
+                Razon TEXT,
+                Fecha TEXT
+            )
+        """)
 
-cursor = conexion.cursor()
+        self.conexion.commit()
 
+    def guardar_informacion(self, minutos, razon, fecha):
+        self.cursor.execute("""
+            INSERT INTO bot (Minutos, Razon, Fecha)
+            VALUES (?, ?, ?)
+        """, (minutos, razon, fecha))
 
-cursor.execute("""
-   CREATE TABLE IF NOT EXISTS bot (
-    id INTEGER PRIMARY KEY,
-    Minutos INTEGER,
-    Razon TEXT,
-    Fecha TEXT
-   )
-  """) 
+        self.conexion.commit()
 
-def guardar_imformacion_base_datos(minutos, Razon, Fecha):
-    cursor.execute("""
-        INSERT INTO bot (minutos, Razon, Fecha)
-        VALUES (?, ?, ?)
-    """, (minutos, Razon, Fecha))
+    def retorna_lista(self):
+        self.cursor.execute("SELECT * FROM bot")
+        resultado = self.cursor.fetchall()
+        return resultado
 
-    conexion.commit()
-    
-def retorna_lista_base_datos():
-    
-    cursor.execute("SELECT * FROM bot")
-    
-    resultado = cursor.fetchall()
-    
-    return resultado
-       
-def eliminar_registro(articulo):
-    cursor.execute("""
-        DELETE FROM bot
-        WHERE id = ?
-    """, (articulo,))
+    def eliminar_registro(self, articulo):
+        self.cursor.execute("""
+            DELETE FROM bot
+            WHERE id = ?
+        """, (articulo,))
 
-    
-    conexion.commit()
+        self.conexion.commit()
 
-def eliminar_todos_los_registros():
-    cursor.execute("DELETE FROM bot")
-    conexion.commit()
-    
-    
-def Mostrar_ultimos_registros(numero):
-    cursor.execute("SELECT * FROM bot ORDER BY id DESC LIMIT ?", (numero,))
-    resultado = cursor.fetchall()
-    return resultado
+    def eliminar_todos(self):
+        self.cursor.execute("DELETE FROM bot")
+        self.conexion.commit()
 
-def Mostrar_primeros_registros(numero):
-    cursor.execute("SELECT * FROM bot ORDER BY id ASC LIMIT ?", (numero,))
-    resultado = cursor.fetchall()
-    return resultado
+    def mostrar_ultimos(self, numero):
+        self.cursor.execute(
+            "SELECT * FROM bot ORDER BY id DESC LIMIT ?", (numero,)
+        )
+        resultado = self.cursor.fetchall()
+        return resultado
+
+    def mostrar_primeros(self, numero):
+        self.cursor.execute(
+            "SELECT * FROM bot ORDER BY id ASC LIMIT ?", (numero,)
+        )
+        resultado = self.cursor.fetchall()
+        return resultado
