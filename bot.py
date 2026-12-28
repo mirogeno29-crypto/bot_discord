@@ -22,15 +22,29 @@ class BotDiscord:
         )
 
         self.base_datos = BaseDatos()
-
         self.registrar_comandos()
-
+        self.canal = bot.get_channel(1587206180042833991)
+    async def comprobar_canal(self, id_canal,ctx):
+       canal = self.bot.get_channel(id_canal)
+       if canal is None:
+           return False
+       return True
+   
+    async def mandar_mensaje_canal(self,ctx):
+        
+        base_de_datos = self.base_datos.mostrar_ultimos(1)
+        mensaje = ""
+        for i in base_de_datos:
+         mensaje += f"\nNumero de articulo: {i[0]}\nMinutos: {i[1]}\nRazon: {i[2]}\nFecha: {i[3]}\n"
+        await self.canal.send(mensaje)
+        
     def registrar_comandos(self):
 
         @self.bot.event
         async def on_ready():
             print("Bot conectado correctamente")
-
+        
+            
         @self.bot.command()
         async def Guardar(ctx, *, texto):
             Datos = []
@@ -45,7 +59,9 @@ class BotDiscord:
             self.base_datos.guardar_informacion(
                 Minutos, razon, Fecha
             )
-
+            if self.comprobar_canal(self.canal):
+                self.mandar_mensaje_canal()
+                
             await ctx.send("Registro guardado correctamente")
 
         @self.bot.command()
