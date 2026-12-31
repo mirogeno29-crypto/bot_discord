@@ -20,17 +20,17 @@ class BotDiscord:
             command_prefix="¡",
             intents=intents
         )
-
+        self.canal = None
         self.base_datos = BaseDatos()
         self.registrar_comandos()
-        self.canal = bot.get_channel(1587206180042833991)
-    async def comprobar_canal(self, id_canal,ctx):
-       canal = self.bot.get_channel(id_canal)
-       if canal is None:
+        self.id_canal = 1587206180042833991
+        self.registrar_comandos()
+    def comprobar_canal(self):
+       if self.canal is None:
            return False
        return True
    
-    async def mandar_mensaje_canal(self,ctx):
+    async def mandar_mensaje_canal(self):
         
         base_de_datos = self.base_datos.mostrar_ultimos(1)
         mensaje = ""
@@ -43,6 +43,8 @@ class BotDiscord:
         @self.bot.event
         async def on_ready():
             print("Bot conectado correctamente")
+            self.canal = self.bot.get_channel(self.id_canal)
+            print(self.canal)
         
             
         @self.bot.command()
@@ -59,8 +61,8 @@ class BotDiscord:
             self.base_datos.guardar_informacion(
                 Minutos, razon, Fecha
             )
-            if self.comprobar_canal(self.canal):
-                self.mandar_mensaje_canal()
+            if self.comprobar_canal():
+                await self.mandar_mensaje_canal()
                 
             await ctx.send("Registro guardado correctamente")
 
